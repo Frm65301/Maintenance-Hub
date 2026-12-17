@@ -29,9 +29,15 @@
           </a>
           <h1 class="truncate text-sm font-bold tracking-tight">5.2 สั่ง/เบิก Spare Online</h1>
         </div>
-        <span class="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 border border-amber-500/30">
-          FM-1
-        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="syncMainSparePartList(true)" title="ซิงก์ข้อมูลล่าสุดจาก Spare part list"
+                  class="inline-flex items-center gap-1 rounded-lg bg-slate-800 border border-slate-700 px-2 py-1 text-[10px] font-semibold text-sky-300 hover:bg-slate-700 active:scale-95 transition">
+            <span>↻ ซิงก์ชีต</span>
+          </button>
+          <span class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300 border border-amber-500/30">
+            FM-1
+          </span>
+        </div>
       </div>
 
       <!-- Compact Action Buttons (1 Row, 3 Buttons) -->
@@ -62,8 +68,8 @@
 
       <!-- Status Banner (1 Line) -->
       <div class="mt-1.5 flex items-center gap-1.5 border-t border-slate-800 pt-1.5 text-[11px] text-slate-300">
-        <span id="statusDot" class="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400"></span>
-        <span id="dataStatusText" class="truncate">Demo ชุดตัวอย่าง (ExportData.xlsx) — กด "อัปโหลด Excel" เพื่อโหลดข้อมูลจริงครบ 1,826 รายการ</span>
+        <span id="statusDot" class="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400"></span>
+        <span id="dataStatusText" class="truncate">กำลังเชื่อมต่อไฟล์หลัก Spare part list...</span>
       </div>
     </div>
   </header>
@@ -96,12 +102,10 @@
       </button>
     </div>
 
-    <!-- Search & Filter Bar (อัปเดตดีไซน์สีสันใหม่) -->
+    <!-- Search & Filter Bar -->
     <div class="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-2.5 shadow-md mb-2.5">
-      <!-- แถบ Gradient Accent ด้านบน -->
       <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 via-pink-500 to-amber-400"></div>
 
-      <!-- แถวค้นหา + ปุ่มล้างค่า -->
       <div class="flex gap-2 mt-1 mb-2">
         <div class="relative flex-1 min-w-0">
           <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -121,9 +125,7 @@
         </button>
       </div>
 
-      <!-- แถว Dropdown แยกสีตามหมวด -->
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <!-- Part Type (สีม่วง/อินดิโก) -->
         <div class="relative">
           <svg class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
@@ -134,7 +136,6 @@
           </select>
         </div>
 
-        <!-- Store (สีเขียวมรกต) -->
         <div class="relative">
           <svg class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l9-6 9 6v10a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
@@ -146,7 +147,6 @@
           </select>
         </div>
 
-        <!-- Brand (สีส้ม/อำพัน) -->
         <div class="relative col-span-2 sm:col-span-1">
           <svg class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="8" r="4"/>
@@ -193,32 +193,33 @@
   </div>
 
   <script>
-    // Demo Dataset (คัดจาก ExportData.xlsx ล่าสุด 16/12/2026)
-    const demoData = [
+    // ลิงก์ CSV และ PubHTML ของไฟล์หลัก Spare part list
+    const MAIN_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSX_jua-kRBFO44MNWRqkzAX90QYtKRibBvRZt3YNZhANfT-NbQQ9GHOePrtiFWQ/pub?output=csv";
+    const MAIN_SHEET_PUBHTML_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSX_jua-kRBFO44MNWRqkzAX90QYtKRibBvRZt3YNZhANfT-NbQQ9GHOePrtiFWQ/pubhtml";
+
+    // Fallback Snapshot จากไฟล์หลัก Spare part list (อัปเดตล่าสุด 16/12/2026)
+    const fallbackData = [
       { "PART NAME": "PILOT LAMP (GREEN)", "DETAIL": "HW1P-5Q4Q/5Q4G", "BRAND": "IDEC", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Electric shelf", "BOX": "O2029", "ACTUAL": 14, "MAX": 20, "MIN": 1, "REORDER POINT": 5, "UNIT": "Unit", "DATA UPDATE": "16/12/2026" },
       { "PART NAME": "SENSOR I/O CONNECTOR", "DETAIL": "XS2/5, XS5", "BRAND": "OMRON", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "SHELF B", "BOX": "B3049", "ACTUAL": 24, "MAX": 20, "MIN": 1, "REORDER POINT": 5, "UNIT": "PCS.", "DATA UPDATE": "16/12/2026" },
       { "PART NAME": "SOLENOID VALVE 4/5 PORT", "DETAIL": "VFS5200-5FZ", "BRAND": "SMC", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Tire shelf", "BOX": "TM2014", "ACTUAL": 2, "MAX": 10, "MIN": 1, "REORDER POINT": 3, "UNIT": "Unit", "DATA UPDATE": "16/12/2026" },
       { "PART NAME": "SOLENOID VALVE 4/5", "DETAIL": "VF5220-5G1-02", "BRAND": "N/A", "PART TYPE": "Mechanic", "STORE": "SR-Frame Store1", "SHELF": "Tire shelf", "BOX": "TM1013", "ACTUAL": 0, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "16/12/2026" },
-      { "PART NAME": "NO FUSE BREAKER MITSUBISHI", "DETAIL": "NF30-CS-2P-15A (เลิกผลิต)/NF32-SV-2P-16A (แทน)", "BRAND": "MITSUBISHI", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Electric shelf", "BOX": "E2085", "ACTUAL": 0, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "02/12/2026" },
-      { "PART NAME": "TOWER LIGHT", "DETAIL": "LR6-302WJNW-RYG", "BRAND": "PATLITE", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Electric shelf", "BOX": "E108", "ACTUAL": 0, "MAX": 10, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "24/11/2026" },
-      { "PART NAME": "COMPACT GUIDE AIR CYLINDER", "DETAIL": "MGPM63-150Z-PADWSC-X35", "BRAND": "SMC", "PART TYPE": "Pneumatic", "STORE": "SR-Frame Store1", "SHELF": "Pneumatic shelf", "BOX": "AC220", "ACTUAL": 0, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "24/11/2026" },
-      { "PART NAME": "POWER SUPPLY", "DETAIL": "S8VS-18024A", "BRAND": "OMRON", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Electric shelf", "BOX": "E349", "ACTUAL": 0, "MAX": 5, "MIN": 1, "REORDER POINT": 3, "UNIT": "Unit", "DATA UPDATE": "25/08/2026" },
-      { "PART NAME": "BEARING", "DETAIL": "UCP210", "BRAND": "NTN", "PART TYPE": "Bearing", "STORE": "SR-Frame Store1", "SHELF": "Bearing shelf", "BOX": "BR215", "ACTUAL": 0, "MAX": 4, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "22/09/2026" },
-      { "PART NAME": "SERVO MOTOR", "DETAIL": "SGMGV-75D3A6C", "BRAND": "YASKAWA", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "SHELF A", "BOX": "-", "ACTUAL": 0, "MAX": 2, "MIN": 1, "REORDER POINT": 1, "UNIT": "Unit", "DATA UPDATE": "21/05/2026" },
-      { "PART NAME": "CASE BATTERY FANUC", "DETAIL": "A98L-0031-0012", "BRAND": "FANUC", "PART TYPE": "Robot", "STORE": "SR-Frame Store1", "SHELF": "Robot shelf", "BOX": "W3040", "ACTUAL": 0, "MAX": 10, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "10/02/2026" },
-      { "PART NAME": "SOLENOID VALVE", "DETAIL": "VQC5500-51", "BRAND": "SMC", "PART TYPE": "Pneumatic", "STORE": "SR-Frame Store1", "SHELF": "Pneumatic shelf", "BOX": "V329", "ACTUAL": 1, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "08/12/2026" },
-      { "PART NAME": "MANUAL WELDING GUN", "DETAIL": "WT3510-SD / 3 M.", "BRAND": "DAIHEN", "PART TYPE": "MANUAL WELDER", "STORE": "SR-Frame Store1", "SHELF": "Robot Equipment shelf", "BOX": "WP1001", "ACTUAL": 3, "MAX": 10, "MIN": 2, "REORDER POINT": 5, "UNIT": "Unit", "DATA UPDATE": "07/12/2026" },
       { "PART NAME": "RELAY UNIT", "DETAIL": "MY4N-GS-R", "BRAND": "OMRON", "PART TYPE": "Electric", "STORE": "SR-Frame Store ED", "SHELF": "ED Electric shelf", "BOX": "EDE2036", "ACTUAL": 40, "MAX": 50, "MIN": 1, "REORDER POINT": 10, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
-      { "PART NAME": "BEARING", "DETAIL": "6208-2Z", "BRAND": "SKF", "PART TYPE": "Bearing", "STORE": "SR-Frame Store1", "SHELF": "Bearing shelf", "BOX": "BR345", "ACTUAL": 10, "MAX": 15, "MIN": 5, "REORDER POINT": 10, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" }
+      { "PART NAME": "AIR CYLINDER", "DETAIL": "CDA2F40-50Z-A54S", "BRAND": "SMC", "PART TYPE": "Pneumatic", "STORE": "SR-Frame Store1", "SHELF": "Pneumatic shelf", "BOX": "AC208", "ACTUAL": 5, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "COMPACT GUIDE AIR CYLINDER", "DETAIL": "MGPM40-50Z-P4DWSC-X35 / MGPM40-50Z-P4DWSC", "BRAND": "SMC", "PART TYPE": "Pneumatic", "STORE": "SR-Frame Store1", "SHELF": "Pneumatic shelf", "BOX": "AC207", "ACTUAL": 3, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "KNOCKLE", "DETAIL": "CLQ-D100", "BRAND": "SMC", "PART TYPE": "Pneumatic", "STORE": "SR-Frame Store1", "SHELF": "Pneumatic shelf", "BOX": "V209", "ACTUAL": 6, "MAX": 2, "MIN": 1, "REORDER POINT": 1, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "LIMITSWITCH", "DETAIL": "WLCA2-TH / SPARE", "BRAND": "OMRON", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "SHELF A", "BOX": "A2010", "ACTUAL": 27, "MAX": 30, "MIN": 1, "REORDER POINT": 3, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "POWER CABLE LINER FANUC LINE 2", "DETAIL": "TR-100DI (500R) FANUC", "BRAND": "TOKINARC", "PART TYPE": "Robot", "STORE": "SR-Frame Store1", "SHELF": "Robot Equipment shelf", "BOX": "WP3001", "ACTUAL": 8, "MAX": 10, "MIN": 2, "REORDER POINT": 5, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "BEARING", "DETAIL": "6208-2Z", "BRAND": "SKF", "PART TYPE": "Bearing", "STORE": "SR-Frame Store1", "SHELF": "Bearing shelf", "BOX": "BR345", "ACTUAL": 10, "MAX": 15, "MIN": 5, "REORDER POINT": 10, "UNIT": "Unit", "DATA UPDATE": "14/12/2026" },
+      { "PART NAME": "NO FUSE BREAKER MITSUBISHI", "DETAIL": "NF30-CS-2P-15A (เลิกผลิต)/NF32-SV-2P-16A (แทน)", "BRAND": "MITSUBISHI", "PART TYPE": "Electric", "STORE": "SR-Frame Store1", "SHELF": "Electric shelf", "BOX": "E2085", "ACTUAL": 0, "MAX": 5, "MIN": 1, "REORDER POINT": 2, "UNIT": "Unit", "DATA UPDATE": "02/12/2026" }
     ];
 
-    let allParts = [...demoData];
-    let filteredParts = [...demoData];
+    let allParts = [...fallbackData];
+    let filteredParts = [...fallbackData];
     let statusFilter = 'all';
     let cart = JSON.parse(localStorage.getItem('spare_cart_v1') || '[]');
 
     function num(v) {
-      const n = Number(v);
+      const n = Number(String(v ?? '').replace(/,/g, '').trim());
       return Number.isFinite(n) ? n : 0;
     }
 
@@ -234,6 +235,57 @@
         safe = safe.replace(re, '<mark>$1</mark>');
       });
       return safe;
+    }
+
+    function normalizeRows(rows) {
+      return rows
+        .map(r => {
+          const out = { ...r };
+          if (typeof out['DATA UPDATE'] === 'number') {
+            const d = XLSX.SSF.parse_date_code(out['DATA UPDATE']);
+            if (d) out['DATA UPDATE'] = `${String(d.d).padStart(2, '0')}/${String(d.m).padStart(2, '0')}/${d.y}`;
+          }
+          return out;
+        })
+        .filter(r => String(r['PART NAME'] || '').trim() || String(r.DETAIL || '').trim() || String(r.BOX || '').trim());
+    }
+
+    function setStatusBanner(msg, tone = 'info') {
+      const el = document.getElementById('dataStatusText');
+      const dot = document.getElementById('statusDot');
+      if (el) el.textContent = msg;
+      if (dot) {
+        dot.className = 'h-1.5 w-1.5 shrink-0 rounded-full ' + (
+          tone === 'ok' ? 'bg-emerald-400' :
+          tone === 'warn' ? 'bg-amber-400' : 'bg-sky-400'
+        );
+      }
+    }
+
+    async function syncMainSparePartList(isManual = false) {
+      setStatusBanner(isManual ? 'กำลังรีเฟรชข้อมูลจาก Spare part list...' : 'กำลังซิงก์ข้อมูลจากไฟล์หลัก Spare part list...', 'info');
+      try {
+        const sep = MAIN_SHEET_CSV_URL.includes('?') ? '&' : '?';
+        const res = await fetch(`${MAIN_SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const csvText = await res.text();
+        if (!csvText || csvText.trim().startsWith('<!doctype') || csvText.trim().startsWith('<html')) {
+          throw new Error('CSV endpoint returned HTML');
+        }
+        const wb = XLSX.read(csvText, { type: 'string' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = normalizeRows(XLSX.utils.sheet_to_json(sheet, { defval: '' }));
+        if (!rows.length) throw new Error('Empty rows from CSV');
+
+        allParts = rows;
+        setStatusBanner(`ซิงก์จาก Spare part list แล้ว (${allParts.length.toLocaleString()} รายการ)`, 'ok');
+        populateFilters();
+        updateKPIs();
+        renderResults();
+      } catch (err) {
+        console.warn('CSV sync fallback:', err);
+        setStatusBanner('ใช้ข้อมูลอ้างอิง Spare part list (กด "↻ ซิงก์ชีต" หรือ "อัปโหลด Excel" เพื่ออัปเดตไฟล์)', 'warn');
+      }
     }
 
     function populateFilters() {
@@ -309,7 +361,7 @@
       empty.classList.add('hidden');
 
       const showItems = filteredParts.slice(0, 150);
-      container.innerHTML = showItems.map((r, i) => {
+      container.innerHTML = showItems.map(r => {
         const actual = num(r.ACTUAL), min = num(r.MIN), rop = num(r['REORDER POINT']), max = num(r.MAX);
         let badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
         if (actual === 0) badgeClass = 'bg-rose-50 text-rose-700 border-rose-200';
@@ -353,17 +405,10 @@
         try {
           const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
           const sheet = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          const rows = normalizeRows(XLSX.utils.sheet_to_json(sheet, { defval: '' }));
           if (!rows.length) return alert('ไม่พบข้อมูลในไฟล์');
-          allParts = rows.map(r => {
-            const out = { ...r };
-            if (typeof out['DATA UPDATE'] === 'number') {
-              const d = XLSX.SSF.parse_date_code(out['DATA UPDATE']);
-              if (d) out['DATA UPDATE'] = `${String(d.d).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${d.y}`;
-            }
-            return out;
-          });
-          document.getElementById('dataStatusText').textContent = `โหลดสำเร็จ: ${file.name} (${allParts.length.toLocaleString()} รายการ)`;
+          allParts = rows;
+          setStatusBanner(`โหลดสำเร็จ: ${file.name} (${allParts.length.toLocaleString()} รายการ)`, 'ok');
           populateFilters();
           updateKPIs();
           renderResults();
@@ -453,6 +498,8 @@
       if (q) document.getElementById('searchInput').value = q;
       if (status && ['all', 'zero', 'min', 'reorder'].includes(status)) setStatusFilter(status);
       else renderResults();
+
+      syncMainSparePartList(false);
     });
   </script>
 </body>
